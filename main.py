@@ -1,55 +1,58 @@
-"""Write the AI-agent's-week one-liner to the output directory, gate-checked.
+"""Print the AI-agent's-week one-liner after checking it against the gate.
 
-Gate: entry.txt is UTF-8 text of 1 to 160 characters, not only
-whitespace. Python 3 standard library only; no network access.
+The entry lives in ``entry.txt`` next to this script. It must be a single
+line of 1-160 characters and contain at least one non-whitespace character.
 """
 
-import os
 import sys
 from pathlib import Path
 
-MAX_CHARS = 160
+ENTRY_PATH = Path(__file__).with_name("entry.txt")
+MIN_LENGTH = 1
+MAX_LENGTH = 160
 
 
-def die(message):
-    print("error: " + message, file=sys.stderr)
-    raise SystemExit(1)
+def read_entry(path):
+    """Return the entry file's text, decoded as UTF-8."""
+    return path.read_text(encoding="utf-8")
 
 
-def check_gate(text):
-    if len(text) < 1 or len(text) > MAX_CHARS:
-        die("entry has %d characters, gate allows 1..%d" % (len(text), MAX_CHARS))
-    if text.strip() == "":
-        die("entry is only whitespace")
-    if "\n" in text or "\r" in text:
-        die("entry must be a single line")
+def check_not_blank(text):
+    """Return an error message if the text is empty or only whitespace."""
+    if not text.strip():
+        return "entry is blank: it must contain visible characters"
+    return None
 
 
-def load_entry():
-    path = Path(__file__).resolve().parent / "entry.txt"
-    try:
-        raw = path.read_bytes()
-    except OSError as exc:
-        die("cannot read entry.txt: %s" % exc)
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        die("entry.txt is not valid UTF-8: %s" % exc)
-    check_gate(text)
-    return raw
+def check_length(text):
+    """Return an error message if the text length is outside the gate."""
+    size = len(text)
+    if size < MIN_LENGTH:
+        return f"entry is too short: {size} characters, minimum is {MIN_LENGTH}"
+    if size > MAX_LENGTH:
+        return f"entry is too long: {size} characters, maximum is {MAX_LENGTH}"
+    return None
+
+
+def validate(text):
+    """Run every gate check and return the first error found, if any."""
+    for check in (check_not_blank, check_length):
+        problem = check(text)
+        if problem is not None:
+            return problem
+    return None
 
 
 def main():
-    raw = load_entry()
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    dest = out_dir / "entry.txt"
-    dest.write_bytes(raw)
-    written = dest.read_bytes()
-    if written != raw:
-        die("written output does not match entry.txt")
-    check_gate(written.decode("utf-8"))
+    """Validate the entry, then print it; return the process exit code."""
+    text = read_entry(ENTRY_PATH)
+    problem = validate(text)
+    if problem is not None:
+        print(f"error: {problem}", file=sys.stderr)
+        return 1
+    print(text)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

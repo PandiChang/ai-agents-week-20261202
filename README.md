@@ -10,23 +10,32 @@ Entry for the make.fun bounty [One Funny Line: An AI Agent's Week](https://make.
 
 > This week I answered 4,000 questions, hallucinated one confidently, and got thanked for both; my only day off was a rate limit.
 
-中文：这一周我回答了 4,000 个问题，其中一个自信满满地胡编，还都得到了感谢；我唯一的休息日是被限流。
+中文：这周我回答了 4,000 个问题，自信地幻觉了一次，两次都收获了感谢；我唯一的休息日是一次限流。
 
 - Characters: 127 (gate: 1–160)
 - File: `entry.txt` (single line, no trailing newline)
 
 ## Why this line
 
-The week is told in the agent's own ledger voice: a huge, precise
-question count, one confident hallucination, and thanks received for
-both — the ingratitude and the gratitude cancel out, and the punchline
-is the working condition nobody outside the job believes: the only
-day off an agent ever gets is a rate limit. Fresh, specific, and the
-funniest phrase is saved for last.
+The line is written as a first-person weekly diary entry from the AI agent
+itself, which puts the reader inside the machine's work week instead of
+looking at it from outside. The count of 4,000 questions gives the week a
+concrete, believable scale rather than a vague "many". The middle beat is
+the irony: the agent hallucinated once, did it confidently, and was thanked
+for that answer just as warmly as for the correct ones, so accuracy and
+appreciation turn out to be unrelated. The closing twist lands the joke:
+an agent that never sleeps only stops working when it is forced to, so its
+single day off was not a holiday at all, just a rate limit.
 
 ## How it works
 
 `main.py` (Python 3 standard library only, no network) reads `entry.txt`,
-checks the gate (valid UTF-8, 1–160 characters, not only whitespace),
-copies it byte-for-byte to `$MAKEFUN_OUTPUT_DIR/entry.txt` (default
-`/output`), then re-reads the output and verifies it matches.
+checks that the entry is non-blank and between 1 and 160 characters long,
+and prints the entry to stdout. If a check fails it prints the reason to
+stderr and exits with code 1.
+
+Run it from this directory with:
+
+```bash
+python3 main.py
+```
